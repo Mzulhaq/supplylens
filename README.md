@@ -1,6 +1,6 @@
 # SupplyLens
 
-**In progress — milestone 1.** Concurrent, strictly validated reads from two operator-configured synthetic supplier origins. Cache/coalescing, circuit breakers, metrics and the fault demo are planned; they are not implemented yet. See [design](docs/design.md) and [plan](docs/plan.md).
+**In progress — milestone 2.** Concurrent validated reads, bounded LRU caching and shared refreshes now work. Circuit breakers, refresh admission limits, metrics and the fault demo are planned. See [design](docs/design.md) and [plan](docs/plan.md).
 
 Python 3.11 or 3.13. From this repository:
 
@@ -23,3 +23,9 @@ python -m ruff format --check .
 ```
 
 Substantial AI assistance is used for design, code, tests, documentation and review. No real supplier integration, ML model, production deployment or business impact is claimed. All examples are synthetic and MIT licensed.
+
+## Cache and cancellation
+
+Each source retains at most 64 offers. An offer younger than one second returns as cached. An expired offer triggers a refresh; if that refresh fails, an offer younger than 11 seconds may return as stale with its age and failure classification. Failure never resets its age. Authoritative upstream 404 invalidates old data. At the cutoff stale data is unavailable. All age calculations use monotonic time and all state resets on restart.
+
+Concurrent refresh callers for the same SKU share one task. Cancelling one caller preserves the others; the last departing caller cancels and awaits unused work. Shutdown closes owned tasks before the HTTP client. This milestone bounds cache size but does not yet limit the number of distinct concurrent refreshes; that admission policy follows in milestone 3.
