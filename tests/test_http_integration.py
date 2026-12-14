@@ -81,7 +81,7 @@ def supplier():
         ("REDIRECT", "upstream_status"),
     ],
 )
-def test_real_stream_failure_is_bounded_and_connection_recovers(sku, expected):
+def test_real_stream_failure_is_bounded_and_client_recovers(sku, expected):
     with supplier() as (url, received):
 
         async def run():

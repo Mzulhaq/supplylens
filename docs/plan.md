@@ -13,29 +13,29 @@ Copy limits from the design into validated Policy defaults; all state stays per 
 
 Files: src/supplylens/contracts.py (Offer, Result, validation), transport.py (HTTP fetch), service.py (aggregate), api.py, cli.py, tests/test_foundation.py, pyproject/locks/CI/README.
 Interfaces: async HTTPSource.fetch(sku)->Offer|None, raising SourceFailure(code); Service.offers(sku)->(status, dict). create_app(service) registers health/offers; origins validated at startup.
-- [ ] Write tests for strict payload/origin/SKU validation, 200/404/503 and fan-out using controlled independent async barriers. Run them before implementing; expect missing behavior.
-- [ ] Implement adapter with raw streamed 8 KiB cap and 0.5 s timeout, no redirects/proxies/encoding, redacted errors. Test oversized, wrong SKU, duplicate/nonfinite JSON, timeout and cancellation.
-- [ ] Run pytest, Ruff, CLI HTTP smoke; inspect staged files, verify identity, create and push foundation, record exact CI.
+- [x] Write tests for strict payload/origin/SKU validation, 200/404/503 and fan-out using controlled independent async barriers. Run them before implementing; expect missing behavior.
+- [x] Implement adapter with raw streamed 8 KiB cap and 0.5 s timeout, no redirects/proxies/encoding, redacted errors. Test oversized, wrong SKU, duplicate/nonfinite JSON, timeout and cancellation.
+- [x] Run pytest, Ruff, CLI HTTP smoke; inspect staged files, verify identity, create and push foundation, record exact CI.
 
 ## 2. Cache and coalescing
 
 Files: policy.py, service.py, tests/test_policy.py. Interface: async SourcePolicy.get(sku)->Result; async aclose(); clock injection only for deterministic policy tests.
-- [ ] Write failing tests: same-key 12 callers yield one fetch, fresh read avoids fetch, stale fallback expires at 11 s, failure preserves age, 404 invalidates, LRU capacity, one cancelled waiter preserves other callers, last waiter cancels/cleans its flight.
-- [ ] Implement per-source LRU/cache task ownership; retain task until finished; return immutable offer values. Inject cooperative async fetch and monotonic clock at construction.
-- [ ] Run suite/Ruff; update implemented scope, scan, push and record CI.
+- [x] Write failing tests: same-key 12 callers yield one fetch, fresh read avoids fetch, stale fallback expires at 11 s, failure preserves age, 404 invalidates, LRU capacity, one cancelled waiter preserves other callers, last waiter cancels/cleans its flight.
+- [x] Implement per-source LRU/cache task ownership; retain task until finished; return immutable offer values. Inject cooperative async fetch and monotonic clock at construction.
+- [x] Run suite/Ruff; update implemented scope, scan, push and record CI.
 
 ## 3. Breakers, bounds and observability
 
 Files: policy.py, api.py, tests/test_breaker.py and integration tests.
-- [ ] Write failing tests: exactly 3 failures open, cooldown permits one probe, success/404 closes, failed/cancelled probe reopens, old generations cannot reset new state, 8 flights/16 callers hard admission, rejected load does not count failures, bounded counters contain no keys.
-- [ ] Implement state machine without awaits in state transitions; integrate metrics/close. Exercise deadlines and error paths over real loopback HTTP as well as deterministic barriers.
-- [ ] Run suite/Ruff; review newly changed files, push and record CI.
+- [x] Write failing tests: exactly 3 failures open, cooldown permits one probe, success/404 closes, failed/cancelled probe reopens, old generations cannot reset new state, 8 flights/16 callers hard admission, rejected load does not count failures, bounded counters contain no keys.
+- [x] Implement state machine without awaits in state transitions; integrate metrics/close. Exercise deadlines and error paths over real loopback HTTP as well as deterministic barriers.
+- [x] Run suite/Ruff; review newly changed files, push and record CI.
 
 ## 4. Executable demo, documentation and packaging
 
 Files: scripts/demo.py, tests/test_demo.py, Dockerfile, MANIFEST.in, docs/interview-guide.md, docs/validation.md and README.
-- [ ] Real synthetic servers expose healthy, slow, malformed and failing responses; demo calls public HTTP API and checks warm-cache, stale fallback, opening, half-open recovery and total outage. Record actual request counts; no latency benchmark promises.
-- [ ] Test cleanup/failure paths. Build/install wheel in clean environment; run documented CLI and demo. Run nonroot Docker build/demo in CI if unavailable locally.
+- [x] Real synthetic servers expose healthy, slow, malformed and failing responses; demo calls public HTTP API and checks warm-cache, stale fallback, opening, half-open recovery and total outage. Record actual request counts; no latency benchmark promises.
+- [x] Test cleanup/failure paths. Build/install wheel in clean environment; run documented CLI and demo. Configure nonroot Docker build/demo in CI; remote execution is required before completion.
 - [ ] Independent final review, fix material findings with regression checks, full local verification, scan and push. Wait for implementation CI.
 
 ## 5. Final evidence
