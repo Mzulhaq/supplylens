@@ -43,9 +43,16 @@ python scripts/demo.py
 
 ## Remote checks
 
-The first three milestone runs passed on Linux Python 3.11/3.13 and Windows Python 3.11. The demo/packaging milestone adds standalone demo execution, distribution builds and a Docker job. Its results are pending in this release candidate.
+The first three milestone runs passed on Linux Python 3.11/3.13 and Windows Python 3.11. Implementation commit [`e5efdfb`](https://github.com/Mzulhaq/supplylens/commit/e5efdfb677a6282b60e171d25a14c0c4d6c07b7b) passed all four jobs in [CI run 49308487259](https://github.com/Mzulhaq/supplylens/actions/runs/49308487259):
 
-Docker is unavailable on the local Windows host. These commands must pass in GitHub Actions before this project is marked complete; no local container-success claim is made:
+- Linux Python 3.11: dependency check, Ruff, tests, standalone demo and distribution build.
+- Linux Python 3.13: the same checks.
+- Windows Python 3.11: the same checks.
+- Docker: image build and real HTTP fault/recovery demo as nonroot with external networking disabled.
+
+The final documentation commit runs the same complete workflow. Its exact commit/run result is verified in the local portfolio ledger before completion; the [Actions page](https://github.com/Mzulhaq/supplylens/actions/workflows/ci.yml) retains every milestone run.
+
+Docker is unavailable on the local Windows host. These commands passed in the GitHub Actions container job; no local container-success claim is made:
 
 ```text
 docker build -t supplylens .

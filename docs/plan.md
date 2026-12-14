@@ -36,8 +36,8 @@ Files: policy.py, api.py, tests/test_breaker.py and integration tests.
 Files: scripts/demo.py, tests/test_demo.py, Dockerfile, MANIFEST.in, docs/interview-guide.md, docs/validation.md and README.
 - [x] Real synthetic servers expose healthy, slow, malformed and failing responses; demo calls public HTTP API and checks warm-cache, stale fallback, opening, half-open recovery and total outage. Record actual request counts; no latency benchmark promises.
 - [x] Test cleanup/failure paths. Build/install wheel in clean environment; run documented CLI and demo. Configure nonroot Docker build/demo in CI; remote execution is required before completion.
-- [ ] Independent final review, fix material findings with regression checks, full local verification, scan and push. Wait for implementation CI.
+- [x] Independent final review, fix material findings with regression checks, full local verification, scan and push. Implementation CI run 49308487259 passed all four jobs.
 
 ## 5. Final evidence
 
-- [ ] Document actual implementation results and limitations; scan and push evidence. Verify public remote/local commit match, clean worktree, exact final CI, and mark ledger complete.
+Document actual implementation results and limitations; scan and push evidence. The final post-push gate verifies public remote/local commit match, clean worktree and exact final CI before marking the local portfolio ledger complete. That ledger records the final commit and post-push result, which cannot be embedded into the same commit itself. The public Actions page retains the corresponding run.

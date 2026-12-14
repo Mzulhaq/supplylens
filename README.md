@@ -1,6 +1,6 @@
 # SupplyLens
 
-**Release candidate — implementation and local demo pass; final packaging/container checks are in progress.** SupplyLens combines two synthetic supplier offers while making failure and data freshness explicit. It demonstrates async HTTP integration, bounded LRU caching, shared refreshes, circuit recovery and overload handling. See [design](docs/design.md) and [interview guide](docs/interview-guide.md).
+**Verified December 14, 2026:** 82 tests, Linux/Windows CI and the nonroot Docker demo passed. SupplyLens combines two synthetic supplier offers while making failure and data freshness explicit. It demonstrates async HTTP integration, bounded LRU caching, shared refreshes, circuit recovery and overload handling. See [verification evidence](docs/validation.md), [design](docs/design.md) and [interview guide](docs/interview-guide.md).
 
 Python 3.11 or 3.13. From this repository:
 
