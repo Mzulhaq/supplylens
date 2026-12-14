@@ -2,10 +2,25 @@
 
 import asyncio
 import math
+from http.cookiejar import CookieJar, DefaultCookiePolicy
 
 import httpx2 as httpx
 
 from supplylens.contracts import SourceFailure, origin, parse_offer, sku_value
+
+
+class RejectCookies(DefaultCookiePolicy):
+    def set_ok(self, cookie, request):
+        return False
+
+
+def make_client():
+    return httpx.AsyncClient(
+        trust_env=False,
+        follow_redirects=False,
+        cookies=CookieJar(policy=RejectCookies()),
+        limits=httpx.Limits(max_connections=16, max_keepalive_connections=16),
+    )
 
 
 class HTTPSource:

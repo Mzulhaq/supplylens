@@ -44,6 +44,11 @@ def test_valid_offer_and_origin():
     assert origin("https://example.com") == "https://example.com"
 
 
+def test_client_invalid_hostname_is_rejected_at_startup():
+    with pytest.raises(ValueError, match="invalid_origin"):
+        create_app(alpha="https://☃.example")
+
+
 @pytest.mark.parametrize(
     "body",
     [

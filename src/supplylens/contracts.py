@@ -2,8 +2,10 @@
 
 import json
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from urllib.parse import urlsplit
+
+import httpx2 as httpx
 
 
 class SourceFailure(Exception):
@@ -37,8 +39,8 @@ def origin(value):
             or (parts.scheme == "http" and parts.hostname not in {"127.0.0.1", "::1"})
         ):
             raise ValueError
-        return value.rstrip("/")
-    except (ValueError, TypeError):
+        return str(httpx.URL(value)).rstrip("/")
+    except (ValueError, TypeError, httpx.InvalidURL):
         raise ValueError("invalid_origin") from None
 
 
@@ -56,9 +58,16 @@ class Result:
     offer: Offer | None = None
     age_ms: int | None = None
     error: str | None = None
+    stored_at: float | None = field(default=None, repr=False, compare=False)
 
     def public(self, source):
-        return {"source": source, **asdict(self)}
+        return {
+            "source": source,
+            "status": self.status,
+            "offer": asdict(self.offer) if self.offer is not None else None,
+            "age_ms": self.age_ms,
+            "error": self.error,
+        }
 
 
 def _pairs(pairs):

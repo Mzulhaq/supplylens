@@ -12,6 +12,10 @@ Each source operation has a 0.5-second total asyncio deadline, including body st
 
 Responses preserve source order and include status (fresh/cached/stale/unavailable/not_found), offer or null, age_ms or null, and a fixed error code or null. Return 200 when at least one offer is usable; 404 when both sources authoritatively say not_found; otherwise 503. Set degraded for stale/unavailable results. GET /health is liveness only; GET /v1/metrics exposes bounded counters and state, no SKUs or origins. Send Cache-Control: no-store so downstream caches cannot hide freshness metadata. No authentication: bind loopback by default.
 
+Recheck each offer's age at aggregate assembly, after both sources finish. Drop a result that crossed its eligibility cutoff while waiting, using freshness_expired. Age describes assembly time, not guaranteed client receipt time. Internal monotonic timestamps never enter HTTP JSON. Supplier cookies are rejected rather than retained in the shared client.
+
+Check the exact cached snapshot identity at assembly too. Concurrent 404, replacement or eviction invalidates the pending snapshot (offer_invalidated). This deliberately prefers missing data over superseded data and keeps invalidation bookkeeping bounded by the cache; it is not a multi-source transactional snapshot.
+
 ## Bounded per-source state
 
 Use an LRU cache of at most 64 offers per source. A successful upstream fetch timestamps an immutable validated offer with monotonic time. Age < 1 second is fresh; on a failed refresh only, age < 11 seconds may be served stale. At exactly the cutoff it is ineligible. Successful refresh alone resets age. Failure does not extend it. A 404 removes the entry. Fresh reads touch LRU order; eviction is deterministic. State is process-local and resets on restart.
@@ -21,6 +25,8 @@ Coalesce concurrent refreshes of the same SKU into one strong-referenced asyncio
 A per-source breaker opens after 3 consecutive dependency failures in completion order. Opening increments a generation: completions from calls admitted in an older generation may return/cache their own valid data but cannot change breaker state. Open lasts 2 monotonic seconds. After cooldown exactly one new distinct refresh is the half-open probe; other refreshes fail fast. Probe success or authoritative 404 closes and resets failures; probe failure reopens. Cancelling a probe reopens without counting it as a dependency failure, preventing a stuck half-open state. Ordinary cancellation and local overload never increment upstream failure counts. Fresh cache hits do not probe. There is no distributed coordination or global traffic guarantee.
 
 The service explicitly exposes stale information for learning; it does not promise current price/availability or perform purchases. Production would need authentication, admission at the server/proxy boundary, distributed policies if replicated, secure operator configuration, retention/metrics planning, and service-specific retry decisions. Application flight limits do not bound all inbound TCP connections.
+
+Cancelled tasks remain owned and counted while their cleanup drains. New callers for a draining key receive busy. Fixed status counters describe source decisions; freshness_expired separately counts offers removed during aggregate assembly. No SKU labels grow the metric key set.
 
 ## Milestone plan
 

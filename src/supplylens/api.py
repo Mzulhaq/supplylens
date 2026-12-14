@@ -2,13 +2,12 @@
 
 from contextlib import asynccontextmanager
 
-import httpx2 as httpx
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 from supplylens.contracts import origin
 from supplylens.service import Service
-from supplylens.transport import HTTPSource
+from supplylens.transport import HTTPSource, make_client
 
 
 def create_app(service=None, alpha="http://127.0.0.1:9001", beta="http://127.0.0.1:9002"):
@@ -23,11 +22,7 @@ def create_app(service=None, alpha="http://127.0.0.1:9001", beta="http://127.0.0
             finally:
                 await service.aclose()
         else:
-            async with httpx.AsyncClient(
-                trust_env=False,
-                follow_redirects=False,
-                limits=httpx.Limits(max_connections=16, max_keepalive_connections=16),
-            ) as client:
+            async with make_client() as client:
                 app.state.service = Service(
                     {name: HTTPSource(client, url) for name, url in origins.items()}
                 )
@@ -47,6 +42,10 @@ def create_app(service=None, alpha="http://127.0.0.1:9001", beta="http://127.0.0
     @app.get("/health")
     async def health():
         return {"status": "ok"}
+
+    @app.get("/v1/metrics")
+    async def metrics():
+        return app.state.service.metrics()
 
     @app.get("/v1/offers/{sku}")
     async def offers(sku: str):

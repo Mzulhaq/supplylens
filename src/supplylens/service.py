@@ -20,6 +20,10 @@ class Service:
     async def offers(self, sku):
         sku_value(sku)
         results = await asyncio.gather(*(source.get(sku) for source in self.sources.values()))
+        results = [
+            source.finalize(result)
+            for source, result in zip(self.sources.values(), results, strict=True)
+        ]
         code = 200 if any(r.offer is not None for r in results) else 503
         if all(r.status == "not_found" for r in results):
             code = 404
@@ -31,3 +35,6 @@ class Service:
 
     async def aclose(self):
         await asyncio.gather(*(source.aclose() for source in self.sources.values()))
+
+    def metrics(self):
+        return {name: source.metrics() for name, source in self.sources.items()}
