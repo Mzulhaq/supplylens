@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "supplylens"
+version = "0.1.0"
+description = "Bounded async supplier integration with explicit stale data and failure recovery."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.165,<1", "uvicorn>=0.54,<1", "httpx2>=2.16.2,<3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=9,<10", "pytest-cov>=7,<8", "ruff>=0.17,<1", "build>=1.6,<2"]
+
+[project.scripts]
+supplylens = "supplylens.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
